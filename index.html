@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>初级会计 30 天防懒闯关</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #102a5c;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #e8f0fe 0%, var(--bg) 220px);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* 顶部状态头 */
+    .hero {
+      background: linear-gradient(135deg, #0f2547 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 26px rgba(15, 37, 71, 0.18);
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .pill {
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero-sub {
+      font-size: 12.5px;
+      color: #dbeafe;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e0ecff;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 12px;
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .day-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.35;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .tag.done { background: var(--ok-bg); color: var(--ok); }
+    .tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+    .tip-box {
+      background: #f8fafc;
+      border-left: 3.5px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .tip-box.emergency {
+      background: #fffbeb;
+      border-left-color: #d97706;
+      color: #78350f;
+    }
+
+    /* 模式切换按钮组 */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .mode-btn.lazy.active {
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    /* 刷题卡片 */
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .q-stem {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: #22c55e;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .explain-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.8px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .explain-box.show { display: block; }
+    .explain-box.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+    .explain-box.err { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* 通关结算卡 */
+    .result-box {
+      text-align: center;
+      padding: 12px 6px;
+    }
+
+    .result-score {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .result-msg {
+      font-size: 14.5px;
+      color: #334155;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    /* 30天地图网格 */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 11px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .day-cell.current {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .day-cell.done {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .day-num {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .day-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot-ready {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2563eb;
+    }
+
+    /* 错题本列表 */
+    .wrong-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+
+    .wrong-q {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .wrong-ans {
+      font-size: 12.8px;
+      color: #15803d;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .wrong-exp {
+      font-size: 12.8px;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin: 8px 0;
+    }
+
+    /* 底部固定导航栏 */
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>初级会计 30 天防懒闯关</h1>
+        <span class="pill" id="heroBadge">Day 1 / 30</span>
+      </div>
+      <div class="hero-sub" id="heroSub">斯尔《打好基础+只做好题》｜2027年1月5日-27日报名 · 5月15-17日考试</div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="progressText">已完成 0 / 30 天</span>
+        <span id="wrongCountText">错题本：0 题</span>
+      </div>
+    </header>
+
+    <!-- Tab 1: 今日闯关 -->
+    <section id="tabQuiz">
+      <div class="card">
+        <div class="day-head">
+          <div>
+            <span class="tag" id="daySubject">初级会计实务</span>
+            <span class="tag warn" id="dayWeight">高权重</span>
+            <span class="tag done hidden" id="dayDoneTag">已通关 ✓</span>
+            <div class="day-title" id="dayTitle">Day 1 · 第1章 概述</div>
+          </div>
+          <button class="mode-btn" style="padding:6px 10px;white-space:nowrap;" onclick="switchTab('map')">切换天数</button>
+        </div>
+
+        <div class="tip-box" id="sierTip"></div>
+        <div class="tip-box emergency hidden" id="emergencyBox"></div>
+
+        <div class="mode-bar">
+          <button class="mode-btn active" id="mode10" onclick="setMode(10)">10 题标准</button>
+          <button class="mode-btn" id="mode3" onclick="setMode(3)">3 题保底</button>
+          <button class="mode-btn lazy" id="mode1" onclick="setMode(1)">犯懒 1 题急救</button>
+        </div>
+      </div>
+
+      <div class="card" id="quizCard"></div>
+    </section>
+
+    <!-- Tab 2: 30天地图 -->
+    <section id="tabMap" class="hidden">
+      <div class="card">
+        <div class="day-title" style="margin-bottom:6px;">30 天速通闯关地图</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+          蓝色圆点 = 已内置 10 道精选抽查题；绿色 = 已通关。点击任意一天切换。
+        </div>
+        <div class="day-grid" id="dayGrid"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 错题本与设置 -->
+    <section id="tabWrong" class="hidden">
+      <div class="card">
+        <div class="day-head" style="align-items:center;">
+          <div class="day-title">专属错题本（<span id="wrongTotal">0</span> 题）</div>
+          <div style="display:flex;gap:8px;">
+            <button class="mode-btn active" style="padding:6px 10px;" onclick="startWrongDrill()">仅刷错题</button>
+            <button class="mode-btn" style="padding:6px 10px;" onclick="exportWrongMd()">导出 .md</button>
+          </div>
+        </div>
+        <div id="wrongList"></div>
+      </div>
+
+      <div class="card">
+        <div class="day-title" style="margin-bottom:6px;">iPhone Bark 提醒自测</div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.5;">
+          粘贴你的 Bark 推送地址（例如 <code>https://api.day.app/你的Key</code>），仅存在本机浏览器，点按钮可立刻测试手机锁屏弹窗。
+        </div>
+        <input class="input" id="barkUrlInput" placeholder="https://api.day.app/你的BarkKey" />
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn btn-primary" onclick="testBark()">发送一条测试提醒到 iPhone</button>
+        </div>
+        <div id="barkStatus" style="font-size:12.5px;margin-top:8px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <div class="day-title" style="margin-bottom:6px;">进度备份（电脑 ↔ 手机同步）</div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:8px;">
+          纯静态页面进度存在当前浏览器，换设备时点下方按钮即可一键导出或导入进度。
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-secondary" onclick="exportProgress()">导出进度 JSON</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">导入进度</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importProgress(event)" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" id="navQuiz" onclick="switchTab('quiz')">📝 今日闯关</button>
+      <button class="nav-btn" id="navMap" onclick="switchTab('map')">🗺️ 30天地图</button>
+      <button class="nav-btn" id="navWrong" onclick="switchTab('wrong')">📌 错题本 & 设置</button>
+    </div>
+  </nav>
+
+  <!-- 优先加载同目录 questions.js，兼容 file:/// 双击秒开与 GitHub Pages -->
+  <script src="./questions.js"></script>
+  <script>
+    const STORAGE_KEY = "junior_accounting_30d_v1";
+    let DATA = window.STUDY_DATA || null;
+    let state = loadState();
+    let currentDay = 1;
+    let currentMode = 10; // 10 | 3 | 1
+    let activeQuestions = [];
+    let qIndex = 0;
+    let score = 0;
+    let answered = false;
+    let isWrongDrill = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { completedDays: [], wrongMap: {}, barkUrl: "" };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHeader();
+    }
+
+    async function init() {
+      if (!DATA) {
+        try {
+          const resp = await fetch("./questions.json");
+          DATA = await resp.json();
+        } catch (e) {
+          document.getElementById("quizCard").innerHTML = "<p>题库加载失败，请确认 questions.js 或 questions.json 与 index.html 在同一目录。</p>";
+          return;
+        }
+      }
+
+      document.getElementById("barkUrlInput").value = state.barkUrl || "";
+
+      // 解析 URL 参数 (?day=2&mode=10)
+      const params = new URLSearchParams(location.search);
+      const pDay = parseInt(params.get("day"), 10);
+      const pMode = parseInt(params.get("mode"), 10);
+      if ([1, 3, 10].includes(pMode)) currentMode = pMode;
+
+      if (pDay >= 1 && pDay <= DATA.days.length) {
+        currentDay = pDay;
+      } else {
+        // 自动定位到最早未通关且有题库的天数
+        const nextTodo = DATA.days.find(d => !state.completedDays.includes(d.day));
+        currentDay = nextTodo ? nextTodo.day : 1;
+      }
+
+      updateHeader();
+      renderMap();
+      loadDay(currentDay);
+    }
+
+    function updateHeader() {
+      const doneCount = state.completedDays.length;
+      const pct = Math.round((doneCount / 30) * 100);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `已完成 ${doneCount} / 30 天（${pct}%）`;
+      const wrongCount = Object.keys(state.wrongMap).length;
+      document.getElementById("wrongCountText").textContent = `错题本：${wrongCount} 题`;
+      document.getElementById("wrongTotal").textContent = wrongCount;
+      document.getElementById("heroBadge").textContent = `Day ${currentDay} / 30`;
+    }
+
+    function switchTab(name) {
+      ["tabQuiz", "tabMap", "tabWrong"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["navQuiz", "navMap", "navWrong"].forEach(id => document.getElementById(id).classList.remove("active"));
+      if (name === "quiz") {
+        document.getElementById("tabQuiz").classList.remove("hidden");
+        document.getElementById("navQuiz").classList.add("active");
+      } else if (name === "map") {
+        document.getElementById("tabMap").classList.remove("hidden");
+        document.getElementById("navMap").classList.add("active");
+        renderMap();
+      } else {
+        document.getElementById("tabWrong").classList.remove("hidden");
+        document.getElementById("navWrong").classList.add("active");
+        renderWrongList();
+      }
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      isWrongDrill = false;
+      [10, 3, 1].forEach(x => document.getElementById("mode" + x).classList.toggle("active", x === m));
+      loadDay(currentDay);
+    }
+
+    function loadDay(dayNum) {
+      currentDay = dayNum;
+      isWrongDrill = false;
+      updateHeader();
+      const dayObj = DATA.days.find(d => d.day === dayNum);
+      if (!dayObj) return;
+
+      document.getElementById("daySubject").textContent = dayObj.subject;
+      document.getElementById("dayWeight").textContent = `权重：${dayObj.weight}`;
+      document.getElementById("dayTitle").textContent = `Day ${dayObj.day} · ${dayObj.chapter}`;
+      document.getElementById("dayDoneTag").classList.toggle("hidden", !state.completedDays.includes(dayObj.day));
+      document.getElementById("sierTip").innerHTML = `<strong>今日启动：</strong>${dayObj.sier_tip}`;
+
+      const emBox = document.getElementById("emergencyBox");
+      if (currentMode === 1) {
+        emBox.classList.remove("hidden");
+        emBox.innerHTML = `<strong>30秒防摆烂口诀：</strong>${dayObj.emergency_tip}`;
+      } else {
+        emBox.classList.add("hidden");
+      }
+
+      [10, 3, 1].forEach(x => document.getElementById("mode" + x).classList.toggle("active", x === currentMode));
+
+      if (!dayObj.questions || dayObj.questions.length === 0) {
+        document.getElementById("quizCard").innerHTML = `
+          <div class="result-box">
+            <div style="font-size:28px;margin-bottom:6px;">📚</div>
+            <div class="day-title" style="margin-bottom:8px;">Day ${dayObj.day} 题库待按进度补充</div>
+            <div class="result-msg">
+              本天核心口诀：<strong>${dayObj.emergency_tip}</strong><br/>
+              先按斯尔资料学完本章，需要这 10 道题时直接让我帮你追加到题库即可！
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ok" onclick="markManualDone(${dayObj.day})">已学完本章 · 手动打卡 ✓</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      activeQuestions = dayObj.questions.slice(0, currentMode);
+      qIndex = 0;
+      score = 0;
+      answered = false;
+      renderQuestion();
+    }
+
+    function startWrongDrill() {
+      const list = Object.values(state.wrongMap);
+      if (list.length === 0) {
+        alert("错题本目前是空的，太强了！");
+        return;
+      }
+      isWrongDrill = true;
+      activeQuestions = list;
+      qIndex = 0;
+      score = 0;
+      answered = false;
+      switchTab("quiz");
+      document.getElementById("dayTitle").textContent = `错题本专项清零（共 ${list.length} 题）`;
+      document.getElementById("sierTip").innerHTML = "<strong>目标：</strong>把以前答错的题全部答对，答对后可一键移出错题本。";
+      document.getElementById("emergencyBox").classList.add("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[qIndex];
+      answered = false;
+      const modeLabel = isWrongDrill ? "错题专项" : (currentMode === 1 ? "犯懒急救" : `${currentMode} 题模式`);
+      const optionsHtml = q.options.map((opt, idx) => {
+        const letter = opt.trim().charAt(0).toUpperCase();
+        return `<button class="opt-btn" id="opt_${idx}" onclick="chooseOption('${letter}', ${idx})">${opt}</button>`;
+      }).join("");
+
+      document.getElementById("quizCard").innerHTML = `
+        <div class="q-meta">
+          <span>${modeLabel} · 第 <strong>${qIndex + 1}</strong> / ${activeQuestions.length} 题</span>
+          <span>当前答对：${score}</span>
+        </div>
+        <div class="q-stem">${q.stem}</div>
+        <div class="options">${optionsHtml}</div>
+        <div class="explain-box" id="explainBox"></div>
+        <div class="btn-row hidden" id="nextRow">
+          <button class="btn btn-primary" onclick="nextQuestion()">
+            ${qIndex + 1 === activeQuestions.length ? "查看本关成绩 →" : "下一题 →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function chooseOption(letter, idx) {
+      if (answered) return;
+      answered = true;
+      const q = activeQuestions[qIndex];
+      const isRight = letter === q.answer;
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        const optLetter = q.options[i].trim().charAt(0).toUpperCase();
+        if (optLetter === q.answer) b.classList.add("correct");
+        else if (i === idx && !isRight) b.classList.add("wrong");
+      });
+
+      const exp = document.getElementById("explainBox");
+      if (isRight) {
+        score++;
+        exp.className = "explain-box show ok";
+        exp.innerHTML = `<strong>✓ 答对了！</strong> ${q.explain}`;
+        if (isWrongDrill && state.wrongMap[q.id]) {
+          delete state.wrongMap[q.id];
+          saveState();
+        }
+      } else {
+        exp.className = "explain-box show err";
+        exp.innerHTML = `<strong>✗ 选错了（正确答案：${q.answer}）</strong><br/>${q.explain}`;
+        state.wrongMap[q.id] = { ...q, day: currentDay };
+        saveState();
+      }
+      document.getElementById("nextRow").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      qIndex++;
+      if (qIndex < activeQuestions.length) {
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      const total = activeQuestions.length;
+      const rate = Math.round((score / total) * 100);
+      if (!isWrongDrill && !state.completedDays.includes(currentDay)) {
+        state.completedDays.push(currentDay);
+        saveState();
+      }
+      document.getElementById("dayDoneTag").classList.remove("hidden");
+
+      const msg = isWrongDrill
+        ? `错题专项完成！本次答对 ${score} / ${total} 题，答对的已自动移出错题本。`
+        : (rate >= 60
+          ? `Day ${currentDay} 已打卡通关！${currentMode === 1 ? "急救保底成功，没断档就是胜利！" : "稳稳过及格线，今天可以放心去刷会儿抖音了。"}`
+          : `Day ${currentDay} 已打卡！正确率暂未到 60%，错题已自动收进错题本，晚上睡前花 2 分钟再过一遍。`);
+
+      document.getElementById("quizCard").innerHTML = `
+        <div class="result-box">
+          <div style="font-size:13px;color:var(--muted);">本次正确率</div>
+          <div class="result-score">${score} / ${total}（${rate}%）</div>
+          <div class="result-msg">${msg}</div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="loadDay(${currentDay})">再刷一遍</button>
+            ${currentDay < 30 ? `<button class="btn btn-primary" onclick="loadDay(${currentDay + 1})">进入 Day ${currentDay + 1} →</button>` : ""}
+          </div>
+        </div>
+      `;
+      renderMap();
+    }
+
+    function markManualDone(dayNum) {
+      if (!state.completedDays.includes(dayNum)) {
+        state.completedDays.push(dayNum);
+        saveState();
+      }
+      loadDay(dayNum);
+      renderMap();
+    }
+
+    function renderMap() {
+      const grid = document.getElementById("dayGrid");
+      grid.innerHTML = DATA.days.map(d => {
+        const done = state.completedDays.includes(d.day);
+        const cur = d.day === currentDay;
+        const hasQ = d.questions && d.questions.length > 0;
+        return `
+          <div class="day-cell ${done ? "done" : ""} ${cur ? "current" : ""}" onclick="loadDay(${d.day}); switchTab('quiz');">
+            ${hasQ ? '<span class="dot-ready" title="已内置10题"></span>' : ""}
+            <div class="day-num">D${d.day}</div>
+            <div class="day-sub">${done ? "已通关 ✓" : (d.subject === "经济法基础" ? "经济法" : (d.subject === "全科冲刺" ? "冲刺" : "实务"))}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWrongList() {
+      const list = Object.values(state.wrongMap);
+      const container = document.getElementById("wrongList");
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:13.5px;color:var(--muted);padding:12px 0;">目前没有错题，去「今日闯关」刷几题试试吧！</div>`;
+        return;
+      }
+      container.innerHTML = list.map(q => `
+        <div class="wrong-item">
+          <div class="wrong-q">[Day ${q.day || "-"}] ${q.stem}</div>
+          <div class="wrong-ans">正确答案：${q.answer}</div>
+          <div class="wrong-exp">${q.explain}</div>
+          <button class="mode-btn" style="padding:4px 10px;font-size:12px;" onclick="removeWrong('${q.id}')">我已掌握 · 移出</button>
+        </div>
+      `).join("");
+    }
+
+    function removeWrong(id) {
+      delete state.wrongMap[id];
+      saveState();
+      renderWrongList();
+    }
+
+    function exportWrongMd() {
+      const list = Object.values(state.wrongMap);
+      if (list.length === 0) { alert("错题本为空，无需导出。"); return; }
+      const lines = ["# 初级会计专属错题本\n"];
+      list.forEach((q, i) => {
+        lines.push(`## ${i + 1}. [Day ${q.day || "-"}] ${q.stem}`);
+        lines.push(q.options.map(o => `- ${o}`).join("\n"));
+        lines.push(`\n**正确答案**：${q.answer}`);
+        lines.push(`**白话解析**：${q.explain}\n`);
+      });
+      downloadText("初级会计错题本.md", lines.join("\n"));
+    }
+
+    function exportProgress() {
+      downloadText("初级会计进度备份.json", JSON.stringify(state, null, 2));
+    }
+
+    function importProgress(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(reader.result);
+          if (obj && Array.isArray(obj.completedDays)) {
+            state = obj;
+            saveState();
+            loadDay(currentDay);
+            renderWrongList();
+            alert("进度导入成功！");
+          }
+        } catch (e) { alert("文件格式不正确"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function testBark() {
+      const raw = document.getElementById("barkUrlInput").value.trim().replace(/\/+$/, "");
+      const status = document.getElementById("barkStatus");
+      if (!raw) { status.textContent = "请先输入你的 Bark 推送地址。"; return; }
+      state.barkUrl = raw;
+      saveState();
+      status.textContent = "正在发送到 iPhone...";
+      const title = encodeURIComponent("初级会计防懒抽查员");
+      const body = encodeURIComponent(`Day ${currentDay} 提醒测试成功！点通知直接刷题。`);
+      const targetUrl = location.protocol.startsWith("http") ? `&url=${encodeURIComponent(location.href)}` : "";
+      try {
+        const res = await fetch(`${raw}/${title}/${body}?group=初级会计${targetUrl}`);
+        if (res.ok) status.textContent = "✅ 发送成功！请看你的 iPhone 锁屏弹窗。";
+        else status.textContent = `⚠️ 请求返回状态 ${res.status}，请检查 Bark 地址是否正确。`;
+      } catch (e) {
+        status.textContent = "已发起请求（若手机已收到弹窗即正常；部分浏览器会因跨域隐藏响应）。";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
