@@ -1,0 +1,79 @@
+name: 初级会计每日iPhone提醒（Bark）
+
+on:
+  schedule:
+    # 北京时间 10:00（UTC 02:00）：上午开机提醒
+    - cron: '0 2 * * *'
+    # 北京时间 16:00（UTC 08:00）：下午 10 题抽查提醒
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '手动测试提醒类型'
+        required: true
+        default: 'afternoon'
+        type: choice
+        options:
+          - morning
+          - afternoon
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出题库
+        uses: actions/checkout@v4
+
+      - name: 计算当日任务并推送到 iPhone Bark
+        env:
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          PAGES_URL: ${{ secrets.PAGES_URL }}
+          START_DATE: ${{ vars.START_DATE }}
+          INPUT_SLOT: ${{ github.event.inputs.slot }}
+          CRON_EXPR: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, urllib.parse, urllib.request
+
+          bark_key = (os.environ.get("BARK_KEY") or "").strip().strip("/")
+          if not bark_key:
+              raise SystemExit("缺少 BARK_KEY Secret，请在仓库 Settings -> Secrets -> Actions 中添加。")
+
+          pages_url = (os.environ.get("PAGES_URL") or "").strip().rstrip("/")
+          start_str = (os.environ.get("START_DATE") or "2026-12-29").strip()
+
+          tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+          today = datetime.datetime.now(tz_cn).date()
+          try:
+              start_date = datetime.date.fromisoformat(start_str)
+          except ValueError:
+              start_date = today
+
+          day_num = max(1, min(30, (today - start_date).days + 1))
+
+          with open("questions.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          day_obj = next((d for d in data["days"] if d["day"] == day_num), data["days"][0])
+
+          slot = os.environ.get("INPUT_SLOT") or ("morning" if os.environ.get("CRON_EXPR") == "0 2 * * *" else "afternoon")
+
+          if slot == "morning":
+              title = f"📘 Day {day_num} 启动：{day_obj['chapter']}"
+              body = f"{day_obj['sier_tip']}（先看10分钟就算赢，别刷抖音啦）"
+          else:
+              title = f"📝 Day {day_num} 10题抽查就位"
+              body = f"{day_obj['chapter']}｜点我直接刷10题（太懒可一键切3题保底）"
+
+          params = {
+              "group": "初级会计30天",
+              "sound": "minuet",
+          }
+          if pages_url:
+              params["url"] = f"{pages_url}/?day={day_num}&mode=10"
+
+          base = bark_key if bark_key.startswith("http") else f"https://api.day.app/{bark_key}"
+          req_url = f"{base}/{urllib.parse.quote(title)}/{urllib.parse.quote(body)}?{urllib.parse.urlencode(params)}"
+          with urllib.request.urlopen(req_url, timeout=15) as resp:
+              print("Bark HTTP status:", resp.status, "Day:", day_num, "Slot:", slot)
+          PY
